@@ -1,0 +1,43 @@
+# Environment files (never commit real secrets)
+.env
+.env.local
+.env.*.local
+backend/.env
+frontend/.env
+database/vm2/.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+*.egg-info/
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# PostgreSQL / Backups / Certs
+database/vm2/certs/*.key
+database/vm2/certs/*.crt
+*.dump
+*.sql.gz
+
+# Kubernetes real secrets (only templates committed)
+kubernetes/*secret*.yaml
+!kubernetes/*secret*.example.yaml
+
+# Local documentation & study guides (kept out of repo)
+docs/
+
+# IDE / OS
+.DS_Store
+.vscode/
+.idea/
+*.swp
