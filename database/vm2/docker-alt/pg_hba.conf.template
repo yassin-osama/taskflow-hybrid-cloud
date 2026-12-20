@@ -1,0 +1,17 @@
+# TaskFlow VM2 pg_hba.conf Template
+# Replace __VM1_PRIVATE_IP__ with VM1's actual private IP (e.g. 10.0.0.10)
+# and save as database/vm2/pg_hba.conf on VM2.
+
+# Local socket administration inside container (pg_isready / pg_dump)
+local   all             all                                     scram-sha-256
+
+# Localhost loopback inside container
+host    all             all             127.0.0.1/32            scram-sha-256
+host    all             all             ::1/128                 scram-sha-256
+
+# Private TLS-only access from VM1 App Server
+hostssl taskflow        taskflow_app    __VM1_PRIVATE_IP__/32   scram-sha-256
+
+# Reject everything else explicitly
+host    all             all             0.0.0.0/0               reject
+host    all             all             ::/0                    reject

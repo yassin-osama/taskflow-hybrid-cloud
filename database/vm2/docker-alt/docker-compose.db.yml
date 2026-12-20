@@ -1,0 +1,40 @@
+# =============================================================================
+# VM2 Database Server — Private PostgreSQL 16 Deployment
+# Run on VM2 ONLY:
+#   cp .env.db.example .env
+#   # Fill VM2_PRIVATE_IP, POSTGRES_PASSWORD, generate TLS certs, render pg_hba.conf
+#   docker compose -f docker-compose.db.yml up -d
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: taskflow-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-taskflow}
+      POSTGRES_USER: ${POSTGRES_USER:-taskflow_app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      POSTGRES_INITDB_ARGS: "--auth-host=scram-sha-256 --auth-local=scram-sha-256"
+    command:
+      - "postgres"
+      - "-c"
+      - "config_file=/etc/postgresql/postgresql.conf"
+      - "-c"
+      - "hba_file=/etc/postgresql/pg_hba.conf"
+    ports:
+      # Strictly bound to VM2 private interface (NEVER 0.0.0.0)
+      - "${VM2_PRIVATE_IP:?VM2_PRIVATE_IP is required}:5432:5432"
+    volumes:
+      - /srv/taskflow/pgdata:/var/lib/postgresql/data
+      - ./postgresql.conf:/etc/postgresql/postgresql.conf:ro
+      - ./pg_hba.conf:/etc/postgresql/pg_hba.conf:ro
+      - ./certs/server.crt:/etc/postgresql/certs/server.crt:ro
+      - ./certs/server.key:/etc/postgresql/certs/server.key:ro
+      - ../../init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
