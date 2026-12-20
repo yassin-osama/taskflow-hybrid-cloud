@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow — Team Collaboration &amp; Project Management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/tokens.css?v=9" />
+    <link rel="stylesheet" href="/css/base.css?v=9" />
+    <link rel="stylesheet" href="/css/app.css?v=9" />
+  </head>
+  <body>
+    <div id="app">
+      <div class="boot-screen">
+        <div class="spinner"></div>
+        <p class="boot-text">Loading TaskFlow workspace...</p>
+      </div>
+    </div>
+
+    <!-- Modal & Toast Portals -->
+    <div id="modal-root" aria-live="polite"></div>
+    <div id="toast-root" class="toast-container" aria-live="polite"></div>
+
+    <script type="module" src="/js/main.js?v=9"></script>
+  </body>
+</html>
