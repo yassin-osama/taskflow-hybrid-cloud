@@ -1,0 +1,42 @@
+# =============================================================================
+# One-shot Database Migration Job (run before/during each backend release)
+#   kubectl delete job taskflow-db-migrate -n taskflow --ignore-not-found
+#   kubectl apply -f kubernetes/04-db-migrate-job.yaml
+# =============================================================================
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: taskflow-db-migrate
+  namespace: taskflow
+  labels:
+    app: taskflow-db-migrate
+    app.kubernetes.io/part-of: taskflow
+spec:
+  backoffLimit: 3
+  ttlSecondsAfterFinished: 600
+  template:
+    metadata:
+      labels:
+        app: taskflow-db-migrate
+    spec:
+      restartPolicy: OnFailure
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: migrate
+          image: taskflow-backend:latest
+          imagePullPolicy: IfNotPresent
+          command: ["flask", "db", "upgrade"]
+          envFrom:
+            - configMapRef:
+                name: taskflow-config
+            - secretRef:
+                name: taskflow-secrets
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"

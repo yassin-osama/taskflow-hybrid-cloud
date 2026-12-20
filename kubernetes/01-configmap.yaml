@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskflow-config
+  namespace: taskflow
+  labels:
+    app.kubernetes.io/part-of: taskflow
+data:
+  FLASK_ENV: "production"
+  FLASK_APP: "wsgi:app"
+  APP_ORIGIN: "https://taskflow.example.com"
+  CORS_ORIGINS: "https://taskflow.example.com"
+  FRONTEND_URL: "https://taskflow.example.com"
+  JWT_COOKIE_SECURE: "true"
+  JWT_ACCESS_TOKEN_EXPIRES_MINUTES: "15"
+  JWT_REFRESH_TOKEN_EXPIRES_DAYS: "7"
+  MAIL_BACKEND: "smtp"
+  MAIL_FROM: "no-reply@taskflow.example.com"
+  SMTP_HOST: "smtp.example.com"
+  SMTP_PORT: "587"
+  SMTP_USE_TLS: "true"
+  RATELIMIT_STORAGE_URI: "memory://"
+  RATELIMIT_ENABLED: "true"

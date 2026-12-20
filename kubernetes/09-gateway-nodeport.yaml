@@ -1,0 +1,120 @@
+# =============================================================================
+# TaskFlow Nginx API/SPA Gateway + NodePort Service (for Minikube / Stage 3 & 4)
+# Routes /api/* -> taskflow-backend:5000 and /* -> taskflow-frontend:80
+# Exposed via NodePort 30080 (no extra Ingress controller required on Minikube)
+# =============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: taskflow-gateway-nginx
+  namespace: taskflow
+  labels:
+    app: taskflow-gateway
+    app.kubernetes.io/part-of: taskflow
+data:
+  nginx.conf: |
+    worker_processes auto;
+    events { worker_connections 1024; }
+    http {
+      include /etc/nginx/mime.types;
+      default_type application/octet-stream;
+      sendfile on;
+      client_max_body_size 2m;
+      server {
+        listen 80;
+        location = /nginx-health {
+          access_log off;
+          return 200 "ok\n";
+          add_header Content-Type text/plain;
+        }
+        location /api/ {
+          proxy_pass http://taskflow-backend.taskflow.svc.cluster.local:5000;
+          proxy_http_version 1.1;
+          proxy_set_header Host $http_host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+        location / {
+          proxy_pass http://taskflow-frontend.taskflow.svc.cluster.local:80;
+          proxy_http_version 1.1;
+          proxy_set_header Host $http_host;
+          proxy_set_header X-Real-IP $remote_addr;
+          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+          proxy_set_header X-Forwarded-Proto $scheme;
+        }
+      }
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: taskflow-gateway
+  namespace: taskflow
+  labels:
+    app: taskflow-gateway
+    app.kubernetes.io/part-of: taskflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: taskflow-gateway
+  template:
+    metadata:
+      labels:
+        app: taskflow-gateway
+        app.kubernetes.io/part-of: taskflow
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:alpine
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 80
+          volumeMounts:
+            - name: nginx-conf
+              mountPath: /etc/nginx/nginx.conf
+              subPath: nginx.conf
+              readOnly: true
+          resources:
+            requests:
+              cpu: "25m"
+              memory: "32Mi"
+            limits:
+              cpu: "200m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /nginx-health
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /nginx-health
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 15
+      volumes:
+        - name: nginx-conf
+          configMap:
+            name: taskflow-gateway-nginx
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: taskflow-gateway
+  namespace: taskflow
+  labels:
+    app: taskflow-gateway
+    app.kubernetes.io/part-of: taskflow
+spec:
+  type: NodePort
+  selector:
+    app: taskflow-gateway
+  ports:
+    - name: http
+      port: 80
+      targetPort: 80
+      nodePort: 30080
