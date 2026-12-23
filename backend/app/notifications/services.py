@@ -179,7 +179,7 @@ def notify_comment_added(task: Task, comment: TaskComment, actor: User) -> list[
 
 def dispatch_upcoming_deadlines(window_hours: int = 24) -> int:
     """
-    Idempotent upcoming-deadline notification dispatcher (Section 8.3).
+    Dispatch upcoming-deadline notifications without duplicates.
     Uses deterministic dedupe_key + PostgreSQL ON CONFLICT DO NOTHING so overlapping
     or hourly runs never create duplicate alerts, while due_date/assignee changes
     naturally generate a fresh reminder.

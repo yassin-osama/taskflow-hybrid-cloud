@@ -86,7 +86,7 @@ ssl_min_protocol_version = 'TLSv1.2'
 # Strong password hashing
 password_encryption = 'scram-sha-256'
 
-# University VM tuned memory defaults
+# Memory settings
 shared_buffers = '256MB'
 effective_cache_size = '512MB'
 work_mem = '4MB'
@@ -127,8 +127,21 @@ chown postgres:postgres "${PG_CONF_DIR}/pg_hba.conf"
 chmod 640 "${PG_CONF_DIR}/pg_hba.conf"
 
 echo "==> [5/7] Enabling & restarting PostgreSQL, creating role and database..."
+# Prevent boot-time bind race when DHCP assigns VM2_PRIVATE_IP after PostgreSQL starts
+cat > /etc/sysctl.d/99-taskflow-pg.conf <<'SYSCTL'
+net.ipv4.ip_nonlocal_bind = 1
+SYSCTL
+sysctl --system >/dev/null 2>&1 || true
+
+mkdir -p "/etc/systemd/system/postgresql@${PG_VER}-main.service.d"
+cat > "/etc/systemd/system/postgresql@${PG_VER}-main.service.d/wait-network.conf" <<'UNIT'
+[Unit]
+After=network-online.target
+Wants=network-online.target
+UNIT
+systemctl daemon-reload
 systemctl enable postgresql >/dev/null 2>&1
-systemctl restart postgresql
+systemctl restart "postgresql@${PG_VER}-main"
 systemctl is-active --quiet postgresql
 
 # Persist DB env securely for backup script

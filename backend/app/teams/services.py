@@ -203,7 +203,7 @@ def update_team(user: User, team_id: UUID, payload: dict) -> dict:
 
 def delete_team(user: User, team_id: UUID) -> dict:
     """
-    Transactional Team Detach-and-Delete (Architecture Section 6.3):
+    Detach team-visible projects and delete the team inside one transaction:
     1. Lock team and all owned projects.
     2. Convert visibility='team' projects to 'private', set team_id=NULL.
     3. Ensure every detached project retains at least one explicit project_manager.

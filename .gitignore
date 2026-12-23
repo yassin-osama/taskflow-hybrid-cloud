@@ -33,9 +33,6 @@ database/vm2/certs/*.crt
 kubernetes/*secret*.yaml
 !kubernetes/*secret*.example.yaml
 
-# Local documentation & study guides (kept out of repo)
-docs/
-
 # IDE / OS
 .DS_Store
 .vscode/

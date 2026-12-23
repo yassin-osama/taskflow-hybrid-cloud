@@ -103,7 +103,7 @@ def get_explicit_project_role(user: User, project_id: UUID) -> str | None:
 
 def has_project_access(user: User, project: Project) -> bool:
     """
-    Authoritative Project Visibility Policy (Architecture Section 6.2):
+    Project visibility policy:
     1. Workspace Admin -> full access to all projects.
     2. Explicit row in project_members -> access granted.
     3. visibility == 'team' and team_id IS NOT NULL and user in team_members -> implicit member access.
